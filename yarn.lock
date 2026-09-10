@@ -3159,6 +3159,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/react@npm:^18.3.32":
+  version: 18.3.32
+  resolution: "@types/react@npm:18.3.32"
+  dependencies:
+    "@types/prop-types": "*"
+    csstype: ^3.2.2
+  checksum: e05486d510d6740541c52c08fb92893d237f26ff3ecbd46b216b03edb1f510abba378b1a6ce2f5aab11e8a37221ffb2d6ac7b35886bcf5293dbd27c17344a0d4
+  languageName: node
+  linkType: hard
+
 "@types/responselike@npm:^1.0.0":
   version: 1.0.1
   resolution: "@types/responselike@npm:1.0.1"
@@ -5203,6 +5213,13 @@ __metadata:
   version: 3.1.2
   resolution: "csstype@npm:3.1.2"
   checksum: e1a52e6c25c1314d6beef5168da704ab29c5186b877c07d822bd0806717d9a265e8493a2e35ca7e68d0f5d472d43fac1cdce70fd79fd0853dff81f3028d857b5
+  languageName: node
+  linkType: hard
+
+"csstype@npm:^3.2.2":
+  version: 3.2.3
+  resolution: "csstype@npm:3.2.3"
+  checksum: cb882521b3398958a1ce6ca98c011aec0bde1c77ecaf8a1dd4db3b112a189939beae3b1308243b2fe50fc27eb3edeb0f73a5a4d91d928765dc6d5ecc7bda92ee
   languageName: node
   linkType: hard
 
@@ -9667,6 +9684,7 @@ __metadata:
     "@iconify/react": ^4.0.1
     "@mdx-js/react": ^1.6.22
     "@tsconfig/docusaurus": ^1.0.5
+    "@types/react": ^18.3.32
     "@typescript-eslint/eslint-plugin": ^5.48.2
     "@typescript-eslint/parser": ^5.48.2
     autoprefixer: ^10.5.4

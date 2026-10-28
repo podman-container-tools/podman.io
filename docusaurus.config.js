@@ -38,6 +38,10 @@ const config = {
         routeBasePath: 'release',
         id: 'release-anouncements',
         path: './release',
+        // Ignore warnings about missing truncation markers and legacy author
+        // frontmatter in release announcements preserved from older versions of the site.
+        onUntruncatedBlogPosts: 'ignore',
+        onInlineAuthors: 'ignore',
       },
     ],
   ],
@@ -54,6 +58,10 @@ const config = {
         blog: {
           showReadingTime: true,
           routeBasePath: 'blogs',
+          // Ignore warnings about missing truncation markers and legacy author
+          // frontmatter in blog posts preserved from older versions of the site.
+          onUntruncatedBlogPosts: 'ignore',
+          onInlineAuthors: 'ignore',
         },
         theme: {
           customCss: require.resolve('./src/css/main.css'),

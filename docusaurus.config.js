@@ -10,7 +10,6 @@ const config = {
   url: 'https://podman.io',
   baseUrl: '/',
   onBrokenLinks: 'throw',
-  onBrokenMarkdownLinks: 'warn',
   favicon: 'favicon.ico',
   trailingSlash: false,
   deploymentBranch: 'gh-pages',

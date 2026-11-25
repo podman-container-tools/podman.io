@@ -666,7 +666,7 @@ export default function DownloadsPage(): JSX.Element {
                           Alternative option (Not recommended):
                         </strong>{' '}
                         <span className="text-gray-700 dark:text-gray-300">Homebrew formula</span>{' '}
-                        <span className="download-container text-emerald-600 dark:text-emerald-400 inline-flex items-center rounded-md px-2.5 py-1 font-mono text-[12px] font-bold dark:border dark:border-white/10 dark:bg-[#120c22] dark:shadow-none">
+                        <span className="shadow-xs inline-flex items-center rounded-md border-0 bg-white px-2.5 py-1 font-mono text-[12px] font-bold text-emerald-600 dark:bg-[#120c22] dark:text-emerald-400">
                           brew install podman
                         </span>
                       </span>

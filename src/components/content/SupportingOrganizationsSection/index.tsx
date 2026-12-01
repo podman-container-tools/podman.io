@@ -1,39 +1,64 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useBaseUrlUtils } from '@docusaurus/useBaseUrl';
 import sponsorData from '@site/src/components/content/ThankYouSection/data';
 
-const SPONSOR_LOGOS_ROW_1 = [
-  { ...sponsorData[3], sizeClass: 'h-11 sm:h-12' }, // Motorola Solutions
-  { ...sponsorData[2], sizeClass: 'h-7 sm:h-8' }, // SUSE
-  { ...sponsorData[0], sizeClass: 'h-10 sm:h-12' }, // Red Hat
-  { ...sponsorData[5], sizeClass: 'h-8 sm:h-9' }, // IBM
-  { ...sponsorData[4], sizeClass: 'h-8 sm:h-9' }, // NTT
-  { ...sponsorData[1], sizeClass: 'h-5 sm:h-6' }, // Amadeus
-  { ...sponsorData[6], sizeClass: 'h-11 sm:h-12' }, // Debian
+type SponsorId = (typeof sponsorData)[number]['id'];
+
+type SponsorLogoConfig = {
+  id: SponsorId;
+  sizeClass: string;
+};
+
+/** Row order + per-logo sizing — keyed by stable sponsor id, not array index. */
+const SPONSOR_LOGOS_ROW_1: SponsorLogoConfig[] = [
+  { id: 'motorola', sizeClass: 'h-11 sm:h-12' },
+  { id: 'suse', sizeClass: 'h-7 sm:h-8' },
+  { id: 'redhat', sizeClass: 'h-10 sm:h-12' },
+  { id: 'ibm', sizeClass: 'h-8 sm:h-9' },
+  { id: 'ntt', sizeClass: 'h-8 sm:h-9' },
+  { id: 'amadeus', sizeClass: 'h-5 sm:h-6' },
+  { id: 'debian', sizeClass: 'h-11 sm:h-12' },
 ];
 
-const SPONSOR_LOGOS_ROW_2 = [
-  SPONSOR_LOGOS_ROW_1[3], // IBM
-  SPONSOR_LOGOS_ROW_1[6], // Debian
-  SPONSOR_LOGOS_ROW_1[5], // Amadeus
-  SPONSOR_LOGOS_ROW_1[0], // Motorola Solutions
-  SPONSOR_LOGOS_ROW_1[4], // NTT
-  SPONSOR_LOGOS_ROW_1[2], // Red Hat
-  SPONSOR_LOGOS_ROW_1[1], // SUSE
+const SPONSOR_LOGOS_ROW_2: SponsorLogoConfig[] = [
+  { id: 'ibm', sizeClass: 'h-8 sm:h-9' },
+  { id: 'debian', sizeClass: 'h-11 sm:h-12' },
+  { id: 'amadeus', sizeClass: 'h-5 sm:h-6' },
+  { id: 'motorola', sizeClass: 'h-11 sm:h-12' },
+  { id: 'ntt', sizeClass: 'h-8 sm:h-9' },
+  { id: 'redhat', sizeClass: 'h-10 sm:h-12' },
+  { id: 'suse', sizeClass: 'h-7 sm:h-8' },
 ];
 
-const SPONSOR_MARQUEE_ROWS = [
-  { id: 'row-1', logos: SPONSOR_LOGOS_ROW_1, animClass: 'animate-logo-marquee-left' },
-  { id: 'row-2', logos: SPONSOR_LOGOS_ROW_2, animClass: 'animate-logo-marquee-right' },
-];
+const sponsorById = Object.fromEntries(sponsorData.map(s => [s.id, s])) as Record<
+  SponsorId,
+  (typeof sponsorData)[number]
+>;
 
-function SupportingOrganizationsSection(): JSX.Element {
+function resolveRow(configs: SponsorLogoConfig[]) {
+  return configs.map(cfg => {
+    const sponsor = sponsorById[cfg.id];
+    if (!sponsor) {
+      throw new Error(`Unknown supporting organization id: ${cfg.id}`);
+    }
+    return { ...sponsor, sizeClass: cfg.sizeClass };
+  });
+}
+
+export default function SupportingOrganizationsSection(): JSX.Element {
   const { withBaseUrl } = useBaseUrlUtils();
+
+  const rows = useMemo(
+    () => [
+      { id: 'row-1', logos: resolveRow(SPONSOR_LOGOS_ROW_1), animClass: 'animate-logo-marquee-left' },
+      { id: 'row-2', logos: resolveRow(SPONSOR_LOGOS_ROW_2), animClass: 'animate-logo-marquee-right' },
+    ],
+    [],
+  );
 
   return (
     <section aria-label="Supporting Organizations" className="mx-auto my-14 max-w-6xl px-4 lg:my-20">
       <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-        {/* Left Column: Heading & Subheading */}
         <header className="text-left lg:col-span-4">
           <h2 className="m-0 font-bold text-gray-900 dark:text-gray-50">Supporting Organizations</h2>
           <p className="mb-0 mt-3 leading-relaxed text-gray-700 dark:text-gray-100">
@@ -41,9 +66,7 @@ function SupportingOrganizationsSection(): JSX.Element {
           </p>
         </header>
 
-        {/* Right Column: 2-Row Moving Logo Marquee */}
         <div className="relative min-w-0 space-y-8 overflow-hidden py-2 sm:space-y-10 lg:col-span-8">
-          {/* Soft Edge Fade Masks */}
           <div
             className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-white to-transparent dark:from-[#1B1B1D] sm:w-16"
             aria-hidden="true"
@@ -53,7 +76,7 @@ function SupportingOrganizationsSection(): JSX.Element {
             aria-hidden="true"
           />
 
-          {SPONSOR_MARQUEE_ROWS.map(row => (
+          {rows.map(row => (
             <div key={row.id} className={`${row.animClass} flex w-max items-center`}>
               {[0, 1].map(loopIdx => (
                 <div
@@ -62,7 +85,7 @@ function SupportingOrganizationsSection(): JSX.Element {
                   className="flex shrink-0 items-center gap-12 pr-12 sm:gap-16 sm:pr-16">
                   {row.logos.map(sponsor => (
                     <a
-                      key={`${row.id}-${loopIdx}-${sponsor.label}`}
+                      key={`${row.id}-${loopIdx}-${sponsor.id}`}
                       href={sponsor.href}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -87,5 +110,3 @@ function SupportingOrganizationsSection(): JSX.Element {
     </section>
   );
 }
-
-export default React.memo(SupportingOrganizationsSection);

@@ -33,6 +33,15 @@ const OUTPUT_DIR = path.join(ROOT_DIR, 'static', 'data', 'cli-docs');
 const DOCS_COMMANDS_DIR = path.join(ROOT_DIR, 'docs', 'commands');
 const MANIFEST_PATH = path.join(OUTPUT_DIR, 'manifest.json');
 
+/** Upstream ref (release tag, SHA, or branch) requested for this build; set in main(). */
+let TARGET_REF = '';
+
+/** Version metadata stored in manifest.json so the site can show which Podman release is documented. */
+function versionFields(resolvedRevision) {
+  const ref = TARGET_REF || resolvedRevision || 'unknown';
+  return { ref, version: versionLabelForRef(ref) };
+}
+
 const ALLOWED_HTML_TAGS = new Set([
   'a',
   'sup',
@@ -64,10 +73,87 @@ const ALLOWED_HTML_TAGS = new Set([
   'summary',
 ]);
 
-const COMMANDS_RST_RE = /:doc:`([^<]+?)\s*<markdown\/([^>.]+)\.(1|5|7)>`/g;
-const COMMANDS_SECTION_RE = /^#{1,2}\s+COMMANDS\s*\r?\n([\s\S]*?)(?=^#{1,2}\s+|\Z)/im;
-const MAN_LINK_ROW_RE =
-  /\[([^\]]+)\]\(((?!https?:\/\/)[^)]*?)(podman(?:sh|-[a-zA-Z0-9_.-]+)?)\.(1|5|7)(?:\.md|\.md\.in)?(?:#([a-zA-Z0-9_-]+))?\)/;
+const TOP_LEVEL_COMMAND_CATEGORIES = [
+  'podman',
+  'podmansh',
+  'podman-artifact',
+  'podman-container',
+  'podman-farm',
+  'podman-generate',
+  'podman-healthcheck',
+  'podman-image',
+  'podman-kube',
+  'podman-machine',
+  'podman-machine-os',
+  'podman-manifest',
+  'podman-network',
+  'podman-pod',
+  'podman-quadlet',
+  'podman-secret',
+  'podman-system',
+  'podman-volume',
+];
+
+const LOGICAL_PARENT_SUBCOMMANDS = {
+  'podman-container': [
+    { slug: 'podman-attach', label: 'attach' },
+    { slug: 'podman-commit', label: 'commit' },
+    { slug: 'podman-cp', label: 'cp' },
+    { slug: 'podman-create', label: 'create' },
+    { slug: 'podman-exec', label: 'exec' },
+    { slug: 'podman-export', label: 'export' },
+    { slug: 'podman-init', label: 'init' },
+    { slug: 'podman-kill', label: 'kill' },
+    { slug: 'podman-logs', label: 'logs' },
+    { slug: 'podman-mount', label: 'mount' },
+    { slug: 'podman-pause', label: 'pause' },
+    { slug: 'podman-port', label: 'port' },
+    { slug: 'podman-ps', label: 'ps' },
+    { slug: 'podman-rename', label: 'rename' },
+    { slug: 'podman-restart', label: 'restart' },
+    { slug: 'podman-rm', label: 'rm' },
+    { slug: 'podman-run', label: 'run' },
+    { slug: 'podman-start', label: 'start' },
+    { slug: 'podman-stats', label: 'stats' },
+    { slug: 'podman-stop', label: 'stop' },
+    { slug: 'podman-top', label: 'top' },
+    { slug: 'podman-unmount', label: 'unmount' },
+    { slug: 'podman-unpause', label: 'unpause' },
+    { slug: 'podman-update', label: 'update' },
+    { slug: 'podman-wait', label: 'wait' },
+  ],
+  'podman-generate': [{ slug: 'podman-kube-generate', label: 'kube' }],
+  'podman-image': [
+    { slug: 'podman-build', label: 'build' },
+    { slug: 'podman-history', label: 'history' },
+    { slug: 'podman-images', label: 'images' },
+    { slug: 'podman-import', label: 'import' },
+    { slug: 'podman-load', label: 'load' },
+    { slug: 'podman-login', label: 'login' },
+    { slug: 'podman-logout', label: 'logout' },
+    { slug: 'podman-pull', label: 'pull' },
+    { slug: 'podman-push', label: 'push' },
+    { slug: 'podman-rmi', label: 'rmi' },
+    { slug: 'podman-save', label: 'save' },
+    { slug: 'podman-search', label: 'search' },
+    { slug: 'podman-tag', label: 'tag' },
+    { slug: 'podman-untag', label: 'untag' },
+  ],
+  'podman-kube': [{ slug: 'podman-compose', label: 'compose' }],
+  'podman-system': [
+    { slug: 'podman-auto-update', label: 'auto update' },
+    { slug: 'podman-completion', label: 'completion' },
+    { slug: 'podman-diff', label: 'diff' },
+    { slug: 'podman-events', label: 'events' },
+    { slug: 'podman-info', label: 'info' },
+    { slug: 'podman-inspect', label: 'inspect' },
+    { slug: 'podman-remote', label: 'remote' },
+    { slug: 'podman-rootless', label: 'rootless' },
+    { slug: 'podman-troubleshooting', label: 'troubleshooting' },
+    { slug: 'podman-unshare', label: 'unshare' },
+    { slug: 'podman-version', label: 'version' },
+  ],
+};
 
 function formatCommandLabel(slug, parentSlug = '') {
   const rawSlug = String(slug || '');
@@ -81,155 +167,152 @@ function formatCommandLabel(slug, parentSlug = '') {
   return rawSlug.replace(/^podman-/i, '').replace(/-/g, ' ');
 }
 
-function parseCommandsRst(commandsRstPath) {
-  if (!commandsRstPath || !fs.existsSync(commandsRstPath)) {
-    return [];
-  }
-  const text = fs.readFileSync(commandsRstPath, 'utf8');
-  const seen = new Set();
-  const entries = [];
-  let match;
-  COMMANDS_RST_RE.lastIndex = 0;
-  while ((match = COMMANDS_RST_RE.exec(text)) !== null) {
-    const rawLabel = match[1].trim();
-    const key = match[2].toLowerCase();
-    if (!seen.has(key)) {
-      seen.add(key);
-      entries.push([key, rawLabel]);
+function flattenCommandNodes(nodes, bySlug = new Map()) {
+  for (const node of nodes || []) {
+    if (!node || !node.slug) continue;
+    const key = String(node.slug).toLowerCase();
+    if (!bySlug.has(key)) {
+      bySlug.set(key, {
+        slug: node.slug,
+        title: node.title || node.slug,
+        section: String(node.section || '1'),
+        description: node.description || `Podman CLI reference documentation for ${node.title || node.slug}`,
+        filename: node.filename || `${node.slug}.1.md`,
+      });
+    }
+    if (Array.isArray(node.subcommands) && node.subcommands.length > 0) {
+      flattenCommandNodes(node.subcommands, bySlug);
     }
   }
-  return entries;
+  return Array.from(bySlug.values());
 }
 
-function extractCommandRows(markdown, knownSlugsLower) {
-  const sectionMatch = COMMANDS_SECTION_RE.exec(markdown);
-  if (!sectionMatch) {
-    return [];
-  }
-
-  const children = [];
-  const seen = new Set();
-  const lines = sectionMatch[1].split(/\r?\n/);
-
-  for (const line of lines) {
-    if (!line.trimStart().startsWith('|')) continue;
-    const cells = line
-      .trim()
-      .replace(/^\||\|$/g, '')
-      .split('|')
-      .map(c => c.trim());
-    if (cells.length < 2) continue;
-
-    const targetMatch = MAN_LINK_ROW_RE.exec(cells.join(' | '));
-    if (!targetMatch) continue;
-
-    const target = targetMatch[3].replace(/\\-/g, '-');
-    const targetKey = target.toLowerCase();
-    if (!knownSlugsLower.has(targetKey) || seen.has(targetKey)) continue;
-
-    const linkLabelMatch = /^\[([^\]]+)\]\([^)]+\)/.exec(cells[0]);
-    let label = linkLabelMatch ? linkLabelMatch[1] : cells[0];
-    label = label
-      .replace(/\*\*([^*]+)\*\*/g, '$1')
-      .replace(/`([^`]+)`/g, '$1')
-      .replace(/\s*\([^)]*\)\s*$/, '')
-      .replace(/\\-/g, '-')
-      .trim();
-    if (label.toLowerCase().startsWith('podman-')) {
-      label = label.slice(7);
-    }
-    label = label.replace(/-/g, ' ');
-    if (label) {
-      seen.add(targetKey);
-      children.push({ slug: target, label });
-    }
-  }
-
-  return children;
-}
-
-function buildCommandHierarchy(items, commandsRstPath) {
+function buildCommandHierarchy(items) {
   const bySlug = new Map();
   for (const item of items) {
     bySlug.set(item.slug.toLowerCase(), item);
   }
 
-  let topEntries = [];
-  if (commandsRstPath) {
-    topEntries = parseCommandsRst(commandsRstPath).filter(([slug]) => bySlug.has(slug));
-  }
-  if (topEntries.length === 0 && bySlug.has('podman')) {
-    topEntries.push(['podman', 'Podman']);
-    for (const row of bySlug.get('podman').commandChildren || []) {
-      const childKey = row.slug.toLowerCase();
-      if (bySlug.has(childKey) && childKey !== 'podman') {
-        topEntries.push([childKey, row.label]);
+  const topLevelSet = new Set(TOP_LEVEL_COMMAND_CATEGORIES);
+  for (const item of items) {
+    const slug = item.slug.toLowerCase();
+    if (slug.startsWith('podman-') && slug.split('-').length === 2) {
+      const hasPrefixChildren = items.some(other => {
+        const otherSlug = other.slug.toLowerCase();
+        return otherSlug !== slug && otherSlug.startsWith(`${slug}-`);
+      });
+      if (hasPrefixChildren) {
+        topLevelSet.add(slug);
       }
     }
   }
 
-  const reached = new Set(topEntries.map(([slug]) => slug));
+  const childrenByParent = new Map();
+  const claimedSlugs = new Set();
 
-  function buildNode(slug, label, ancestors, expandChildren = true) {
-    const item = bySlug.get(slug);
-    const subcommands = [];
-    if (expandChildren) {
-      const nextAncestors = new Set(ancestors);
-      nextAncestors.add(slug);
-      for (const row of item.commandChildren || []) {
-        const childKey = row.slug.toLowerCase();
-        if (!bySlug.has(childKey) || nextAncestors.has(childKey)) continue;
-        reached.add(childKey);
-        subcommands.push(
-          buildNode(childKey, row.label || formatCommandLabel(bySlug.get(childKey).slug, slug), nextAncestors, true),
-        );
-      }
+  const addChild = (parentSlug, item, customLabel) => {
+    const list = childrenByParent.get(parentSlug) || [];
+    const itemKey = item.slug.toLowerCase();
+    if (!list.some(entry => entry.item.slug.toLowerCase() === itemKey)) {
+      list.push({
+        item,
+        label: customLabel || formatCommandLabel(item.slug, parentSlug),
+      });
+      childrenByParent.set(parentSlug, list);
     }
-    return {
-      slug: item.slug,
-      title: item.title,
-      label,
-      section: item.section,
-      description: item.description,
-      filename: item.filename,
-      subcommands,
-    };
-  }
+    claimedSlugs.add(itemKey);
+  };
 
-  const result = topEntries.map(([slug, label]) => buildNode(slug, label, new Set(), slug !== 'podman'));
+  for (const item of items) {
+    const slug = item.slug.toLowerCase();
+    if (topLevelSet.has(slug)) {
+      continue;
+    }
 
-  const quadletNode = result.find(n => n.slug.toLowerCase() === 'podman-quadlet');
-  if (quadletNode) {
-    const existingQuadletChildren = new Set(quadletNode.subcommands.map(c => c.slug.toLowerCase()));
-    for (const item of items) {
-      const slug = item.slug.toLowerCase();
-      if (slug === 'podman-quadlet') continue;
-      if (slug.endsWith('.unit') || slug.startsWith('podman-quadlet-')) {
-        const label =
-          slug === 'podman-quadlet-basic-usage'
-            ? 'basic usage'
-            : slug.endsWith('.unit')
-              ? formatCommandLabel(item.slug)
-              : formatCommandLabel(item.slug, 'podman-quadlet');
-        if (!existingQuadletChildren.has(slug)) {
-          quadletNode.subcommands.push(buildNode(slug, label, new Set(['podman-quadlet']), false));
-          existingQuadletChildren.add(slug);
+    if (slug.startsWith('podman-machine-os-') && bySlug.has('podman-machine-os')) {
+      addChild('podman-machine-os', item);
+      continue;
+    }
+
+    if ((slug.endsWith('.unit') || slug.startsWith('podman-quadlet-')) && bySlug.has('podman-quadlet')) {
+      const label =
+        slug === 'podman-quadlet-basic-usage'
+          ? 'basic usage'
+          : slug.endsWith('.unit')
+            ? formatCommandLabel(item.slug)
+            : formatCommandLabel(item.slug, 'podman-quadlet');
+      addChild('podman-quadlet', item, label);
+      continue;
+    }
+
+    if (slug.startsWith('podman-')) {
+      const parts = slug.split('-');
+      if (parts.length >= 3) {
+        const candidateParent = `${parts[0]}-${parts[1]}`;
+        if (candidateParent !== slug && topLevelSet.has(candidateParent) && bySlug.has(candidateParent)) {
+          addChild(candidateParent, item);
+          continue;
         }
-        reached.add(slug);
       }
     }
-    quadletNode.subcommands.sort((a, b) => a.label.localeCompare(b.label));
+
+    if (String(item.section) === '7' && bySlug.has('podman-system')) {
+      addChild('podman-system', item, formatCommandLabel(item.slug));
+    }
+  }
+
+  for (const [parentSlug, extras] of Object.entries(LOGICAL_PARENT_SUBCOMMANDS)) {
+    if (!bySlug.has(parentSlug)) continue;
+    for (const extra of extras) {
+      const target = bySlug.get(extra.slug.toLowerCase());
+      if (target) {
+        addChild(parentSlug, target, extra.label);
+      }
+    }
   }
 
   for (const item of items) {
     const slug = item.slug.toLowerCase();
-    if (!reached.has(slug)) {
-      reached.add(slug);
-      result.push(buildNode(slug, formatCommandLabel(item.slug), new Set(), true));
+    if (!topLevelSet.has(slug) && !claimedSlugs.has(slug)) {
+      topLevelSet.add(slug);
     }
   }
 
-  return result;
+  const topLevelSlugs = Array.from(topLevelSet).filter(slug => bySlug.has(slug));
+  topLevelSlugs.sort((a, b) => {
+    if (a === 'podman') return -1;
+    if (b === 'podman') return 1;
+    if (a === 'podmansh') return -1;
+    if (b === 'podmansh') return 1;
+    return a.localeCompare(b);
+  });
+
+  return topLevelSlugs.map(slug => {
+    const parent = bySlug.get(slug);
+    const parentKey = parent.slug.toLowerCase();
+    const rawChildren = childrenByParent.get(parentKey) || [];
+    rawChildren.sort((a, b) => a.label.localeCompare(b.label));
+
+    const subcommands = rawChildren.map(({ item: child, label }) => ({
+      slug: child.slug,
+      title: child.title,
+      label,
+      section: child.section,
+      description: child.description,
+      filename: child.filename,
+      subcommands: [],
+    }));
+
+    return {
+      slug: parent.slug,
+      title: parent.title,
+      label: formatCommandLabel(parent.slug),
+      section: parent.section,
+      description: parent.description,
+      filename: parent.filename,
+      subcommands,
+    };
+  });
 }
 
 function assertSafeGitRef(ref) {
@@ -239,6 +322,46 @@ function assertSafeGitRef(ref) {
   return ref;
 }
 
+const STABLE_TAG_RE = /^v(\d+)\.(\d+)\.(\d+)$/;
+
+function compareStableTags(a, b) {
+  const pa = STABLE_TAG_RE.exec(a).slice(1).map(Number);
+  const pb = STABLE_TAG_RE.exec(b).slice(1).map(Number);
+  for (let i = 0; i < 3; i++) {
+    if (pa[i] !== pb[i]) return pa[i] - pb[i];
+  }
+  return 0;
+}
+
+/** Latest stable (non-rc) `vX.Y.Z` release tag on upstream podman, or null if unreachable. */
+function resolveLatestStableTag() {
+  try {
+    const out = execFileSync('git', ['ls-remote', '--tags', '--refs', REPO_URL, 'v*'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    const tags = out
+      .split(/\r?\n/)
+      .map(line => line.split(/\s+/)[1] || '')
+      .map(ref => ref.replace(/^refs\/tags\//, ''))
+      .filter(tag => STABLE_TAG_RE.test(tag))
+      .sort(compareStableTags);
+    return tags.length > 0 ? tags[tags.length - 1] : null;
+  } catch {
+    return null;
+  }
+}
+
+/** `v6.2.1` style label for a release tag ref, otherwise null (commit SHA / branch = unreleased). */
+function versionLabelForRef(ref) {
+  return STABLE_TAG_RE.test(ref) ? ref : null;
+}
+
+/**
+ * Docs are built from the latest stable Podman release by default (not unreleased `main`), so the
+ * site always documents what users actually install. Override with `PODMAN_DOCS_REF` or the pinned
+ * `.podman-docs-revision` file (normally a release tag like `v6.2.1`).
+ */
 function resolveTargetRevision() {
   if (process.env.PODMAN_DOCS_REF && process.env.PODMAN_DOCS_REF.trim()) {
     return assertSafeGitRef(process.env.PODMAN_DOCS_REF.trim());
@@ -247,16 +370,8 @@ function resolveTargetRevision() {
     const rev = fs.readFileSync(REVISION_FILE, 'utf8').trim();
     if (rev) return assertSafeGitRef(rev);
   }
-  try {
-    const out = execFileSync('git', ['ls-remote', REPO_URL, 'refs/heads/main'], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    });
-    const sha = out.split(/\s+/)[0];
-    if (sha) return assertSafeGitRef(sha);
-  } catch {
-    // Fallback to branch name
-  }
+  const latestTag = resolveLatestStableTag();
+  if (latestTag) return assertSafeGitRef(latestTag);
   return 'main';
 }
 
@@ -438,7 +553,7 @@ function guardCommandLinks(markdown, knownSlugsLower) {
     /\[([^\]]+)\]\(((?!https?:\/\/|\/|#|mailto:)[^)\s]+?\.md(?:#[a-zA-Z0-9_-]+)?)\)/g,
     (_, text, relTarget) => {
       const normalized = relTarget.replace(/^\.\//, '');
-      return `[${text}](https://github.com/podman-container-tools/podman/blob/main/${normalized})`;
+      return `[${text}](https://github.com/podman-container-tools/podman/blob/${TARGET_REF || 'main'}/${normalized})`;
     },
   );
 
@@ -510,10 +625,14 @@ function installExportedBundle(bundleDir, fallbackRevision) {
     fs.writeFileSync(path.join(DOCS_COMMANDS_DIR, file), `${frontmatterBlock}${body.trim()}\n`, 'utf8');
   }
 
+  const resolvedBundleRevision =
+    rawManifest.revision && rawManifest.revision !== 'unknown' ? rawManifest.revision : fallbackRevision || 'unknown';
+  const groupedCommands = buildCommandHierarchy(flattenCommandNodes(rawManifest.commands));
   const manifest = {
     ...rawManifest,
-    revision:
-      rawManifest.revision && rawManifest.revision !== 'unknown' ? rawManifest.revision : fallbackRevision || 'unknown',
+    commands: groupedCommands,
+    revision: resolvedBundleRevision,
+    ...versionFields(resolvedBundleRevision),
     generatorVersion: GENERATOR_VERSION,
     totalCount: mdFiles.length,
   };
@@ -617,8 +736,6 @@ function preprocessMarkdown(filename, rawContent, optionsMap, revision, knownSlu
   content = content.replace(/(^[^|\r\n][^\r\n]*)\r?\n(\|[^\r\n]+\|)/gm, '$1\n\n$2');
   content = content.replace(/(\|[^\r\n]+\|)\r?\n([^|\r\n])/gm, '$1\n\n$2');
 
-  const commandChildren = extractCommandRows(content, knownSlugsLower);
-
   content = content.replace(
     /\[([^\]]+)\]\(((?!https?:\/\/)[^)]*?)(podman(?:sh|-[a-zA-Z0-9_.-]+)?)\.(1|5|7)(?:\.md|\.md\.in)?(?:#([a-zA-Z0-9_-]+))?\)/g,
     (_, text, _prefix, targetSlug, _sec, hash) => {
@@ -649,7 +766,6 @@ function preprocessMarkdown(filename, rawContent, optionsMap, revision, knownSlu
       section,
       description: description || `Podman CLI reference documentation for ${title}`,
       filename,
-      commandChildren,
     },
     markdown: content,
     revision,
@@ -705,11 +821,11 @@ function processMarkdownDirectory(markdownDir, resolvedRevision, commandsRstPath
     allMetadata.push(docContent.metadata);
   }
 
-  const defaultRstPath = commandsRstPath || path.join(path.dirname(markdownDir), 'Commands.rst');
-  const commandsHierarchy = buildCommandHierarchy(allMetadata, fs.existsSync(defaultRstPath) ? defaultRstPath : null);
+  const commandsHierarchy = buildCommandHierarchy(allMetadata);
 
   const manifest = {
     revision: resolvedRevision,
+    ...versionFields(resolvedRevision),
     generatorVersion: GENERATOR_VERSION,
     generatedAt: new Date().toISOString(),
     commands: commandsHierarchy,
@@ -774,6 +890,7 @@ function main() {
   const isStrict = process.argv.includes('--strict') || Boolean(process.env.CI);
   const isForce = process.argv.includes('--force');
   const revision = resolveTargetRevision();
+  TARGET_REF = revision;
   const customDocsDir = process.env.PODMAN_DOCS_DIR || process.env.PODMAN_DOCS_ARTIFACT_DIR;
 
   if (!isForce && !customDocsDir && fs.existsSync(MANIFEST_PATH) && fs.existsSync(DOCS_COMMANDS_DIR)) {
@@ -782,7 +899,7 @@ function main() {
       const mdCount = fs.readdirSync(DOCS_COMMANDS_DIR).filter(f => f.endsWith('.md')).length;
       if (
         existing &&
-        existing.revision === revision &&
+        (existing.ref || existing.revision) === revision &&
         existing.generatorVersion === GENERATOR_VERSION &&
         existing.totalCount > 50 &&
         mdCount >= existing.totalCount &&

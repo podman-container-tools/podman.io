@@ -24,6 +24,10 @@ export interface DocCommandNode {
 
 export interface DocManifest {
   revision: string;
+  /** Upstream ref the docs were built from (e.g. `v6.2.1`, a commit SHA, or `main`). */
+  ref?: string;
+  /** Release tag label (e.g. `v6.2.1`) when built from a stable release; null for unreleased refs. */
+  version?: string | null;
   generatorVersion?: string;
   generatedAt: string;
   commands: DocCommandNode[];

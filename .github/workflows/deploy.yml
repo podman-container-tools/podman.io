@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
 
-  # Check once a day if upstream podman-container-tools/podman CLI documentation changed
+  # Check once a day if a new upstream podman-container-tools/podman stable release was tagged
   schedule:
     - cron: '0 0 * * *'
 
@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       podman_docs_ref:
-        description: 'Optional upstream podman-container-tools/podman commit SHA or ref to build docs from'
+        description: 'Optional upstream podman-container-tools/podman release tag, commit SHA, or ref to build docs from (defaults to latest stable release tag)'
         required: false
         type: string
 
@@ -67,22 +67,26 @@ jobs:
             fi
           fi
 
-          # Resolve latest upstream commit on podman-container-tools/podman via git ls-remote (no GitHub REST API call)
-          RAW_UPSTREAM=$(git ls-remote https://github.com/podman-container-tools/podman.git refs/heads/main | awk '{print $1}' || true)
+          # Resolve latest stable (non-rc) vX.Y.Z release tag on podman-container-tools/podman via git ls-remote,
+          # so the site documents the released version users install rather than unreleased main.
+          RAW_UPSTREAM=$(git ls-remote --tags --refs https://github.com/podman-container-tools/podman.git 'v*' \
+            | awk '{sub("refs/tags/", "", $2); print $2}' \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+            | sort -V | tail -n 1 || true)
 
-          UPSTREAM_SHA=""
+          UPSTREAM_REF=""
           if validate_ref "$RAW_UPSTREAM"; then
-            UPSTREAM_SHA="$RAW_UPSTREAM"
+            UPSTREAM_REF="$RAW_UPSTREAM"
           fi
 
-          # Check currently deployed revision from static manifest.json on the live site (with fallback to gh-pages git ref)
+          # Check currently deployed ref from static manifest.json on the live site (with fallback to gh-pages git ref)
           RAW_DEPLOYED=$(curl -sSf "https://podman.io/data/cli-docs/manifest.json" \
-            | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{const j=JSON.parse(d);console.log(j.revision||'')}catch{console.log('')}})" || true)
+            | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{const j=JSON.parse(d);console.log(j.ref||j.revision||'')}catch{console.log('')}})" || true)
 
           if [ -z "$RAW_DEPLOYED" ]; then
             git fetch --depth=1 origin gh-pages 2>/dev/null || true
             RAW_DEPLOYED=$(git show origin/gh-pages:data/cli-docs/manifest.json 2>/dev/null \
-              | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{const j=JSON.parse(d);console.log(j.revision||'')}catch{console.log('')}})" || true)
+              | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{const j=JSON.parse(d);console.log(j.ref||j.revision||'')}catch{console.log('')}})" || true)
           fi
 
           DEPLOYED_REV=""
@@ -91,16 +95,16 @@ jobs:
           fi
 
           BASELINE_REV="${DEPLOYED_REV:-$PINNED_REV}"
-          CURRENT_REV="${UPSTREAM_SHA:-$BASELINE_REV}"
+          CURRENT_REV="${UPSTREAM_REF:-$BASELINE_REV}"
           echo "fallback_ref=$BASELINE_REV" >> "$GITHUB_OUTPUT"
 
           if [ "$EVENT_NAME" = "schedule" ]; then
-            if [ -n "$UPSTREAM_SHA" ] && [ "$UPSTREAM_SHA" != "$BASELINE_REV" ]; then
-              echo "Upstream Podman docs changed ($BASELINE_REV -> $UPSTREAM_SHA). Triggering rebuild."
+            if [ -n "$UPSTREAM_REF" ] && [ "$UPSTREAM_REF" != "$BASELINE_REV" ]; then
+              echo "New upstream Podman release tagged ($BASELINE_REV -> $UPSTREAM_REF). Triggering docs rebuild."
               echo "should_build=true" >> "$GITHUB_OUTPUT"
-              echo "target_ref=$UPSTREAM_SHA" >> "$GITHUB_OUTPUT"
+              echo "target_ref=$UPSTREAM_REF" >> "$GITHUB_OUTPUT"
             else
-              echo "No upstream Podman docs changes detected (revision: $BASELINE_REV). Skipping scheduled build."
+              echo "No new upstream Podman release detected (docs ref: $BASELINE_REV). Skipping scheduled build."
               echo "should_build=false" >> "$GITHUB_OUTPUT"
               echo "target_ref=$BASELINE_REV" >> "$GITHUB_OUTPUT"
             fi

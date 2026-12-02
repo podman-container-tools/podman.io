@@ -218,7 +218,7 @@ sudo dnf install podman
 
 ## Installing on [FreeBSD](https://freebsd.org)
 
-:::caution
+:::warning
 
 The FreeBSD port of the Podman container engine is experimental and should be used for evaluation and testing purposes only.
 It is supported on **FreeBSD 14.3 and newer**.

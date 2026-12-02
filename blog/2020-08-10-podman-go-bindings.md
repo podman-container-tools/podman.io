@@ -87,7 +87,7 @@ In this tutorial, you will learn through basic examples how to:
 7. [Stop the container](#stop-container)
 8. [Debugging tips](#debugging-tips)
 
-### Start the Podman system service <a name="start-service"></a>
+### Start the Podman system service {#start-service}
 
 The recommended way to start Podman system service in production mode
 is via systemd socket-activation:
@@ -129,7 +129,7 @@ $ ls /run/podman
 podman.sock
 ```
 
-### Connect to the Podman system service <a name="connect-service"></a>
+### Connect to the Podman system service {#connect-service}
 
 First, you need to create a connection that connects to the system service.
 The critical piece of information for setting up a new connection is the endpoint.
@@ -176,7 +176,7 @@ The `connText` variable received from the NewConnection function is of type
 context.Context(). In subsequent uses of the bindings, you will use this context
 to direct the bindings to your connection. This can be seen in the examples below.
 
-### Pull an image <a name="pull-images"></a>
+### Pull an image {#pull-images}
 
 Next, we will pull a couple of images using the images.Pull() binding.
 This binding takes three arguments: - The context variable created by the bindings.NewConnection() call in the first example - The image name - Options for image pull
@@ -229,7 +229,7 @@ Writing manifest to image destination
 Storing signatures
 ```
 
-### List images <a name="list-images"></a>
+### List images {#list-images}
 
 Next, we will pull an image using the images.List() binding.
 This binding takes three arguments:
@@ -267,7 +267,7 @@ Listing images...
 $
 ```
 
-### Create and Start a Container from an Image <a name="create-start-container"></a>
+### Create and Start a Container from an Image {#create-start-container}
 
 To create the container spec, we use specgen.NewSpecGenerator() followed by
 calling containers.CreateWithSpec() to actually create a new container.
@@ -330,7 +330,7 @@ CONTAINER ID  IMAGE                                     COMMAND    CREATED      
 $
 ```
 
-### List Containers <a name="list-containers"></a>
+### List Containers {#list-containers}
 
 Containers can be listed using the containers.List() binding.
 containers.List() takes seven arguments: - the context - output filters - boolean to show all containers, by default only running containers are listed - number of latest created containers, all states (running/paused/stopped) - boolean to print pod information - boolean to print rootfs size - boolean to print oci runtime and container state
@@ -362,7 +362,7 @@ Latest container is dazzling_mclean
 $
 ```
 
-### Inspect Container <a name="inspect-container"></a>
+### Inspect Container {#inspect-container}
 
 Containers can be inspected using the containers.Inspect() binding.
 containers.Inspect() takes 3 arguments: - context - image name or ID - optional boolean to check for container size
@@ -396,7 +396,7 @@ Fedora Container running status is running
 $
 ```
 
-### Stop Container <a name="stop-container"></a>
+### Stop Container {#stop-container}
 
 A container can be stopped by the containers.Stop() binding.
 containers.Stop() takes 3 arguments: - context - image name or ID - optional timeout
@@ -436,7 +436,7 @@ Stopping Fedora container...
 Container running status is now exited
 ```
 
-### Debugging tips <a name="debugging-tips"></a>
+### Debugging tips {#debugging-tips}
 
 To debug in a development setup, you can start the Podman system service
 in debug mode like so:

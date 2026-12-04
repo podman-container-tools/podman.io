@@ -51,6 +51,7 @@ export const MEETING_VIDEO_OFFSETS: Record<string, number> = {
   '2026-06-02': 4 * 60 + 24, // 4 min 24 s
   '2026-08-04': 10 * 60 + 52, // 10 min 52 s
   '2026-10-06': 4 * 60 + 43, // 4 min 43 s
+  '2026-12-01': 11 * 60 + 0, // 11 min 0 s
 };
 
 /**

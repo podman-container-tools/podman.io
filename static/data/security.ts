@@ -116,7 +116,7 @@ export const DISCLOSURE_SECTION = {
   fallback: {
     eyebrow: 'Fallback Channel',
     title: 'Private Security List',
-    subtitle: 'Prefer email, or awaiting a response past 7 days?',
+    subtitle: 'Prefer email, or awaiting a response past 3 days?',
     email: 'security@lists.podman.io',
     facts: [
       { label: 'Response Target', value: 'Within 7 days' },

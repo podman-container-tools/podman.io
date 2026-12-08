@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkpodman||=[]).push([[24400],{43977(a){a.exports=JSON.parse('{"tag":{"label":"kubic","permalink":"/blogs/tags/kubic","allTagsPath":"/blogs/tags","count":1,"unlisted":false},"listMetadata":{"permalink":"/blogs/tags/kubic","page":1,"postsPerPage":10,"totalPages":1,"totalCount":1,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);

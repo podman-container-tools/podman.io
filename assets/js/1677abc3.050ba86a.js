@@ -1,1 +1,0 @@
-"use strict";(self.webpackChunkpodman=self.webpackChunkpodman||[]).push([[39880],{97016:e=>{e.exports=JSON.parse('{"label":"kubernetes","permalink":"/blogs/tags/kubernetes","allTagsPath":"/blogs/tags","count":62}')}}]);

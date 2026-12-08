@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkpodman||=[]).push([[98],{83308(a){a.exports=JSON.parse('{"tag":{"label":"skopeo","permalink":"/blogs/tags/skopeo","allTagsPath":"/blogs/tags","count":3,"unlisted":false},"listMetadata":{"permalink":"/blogs/tags/skopeo","page":1,"postsPerPage":10,"totalPages":1,"totalCount":3,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);

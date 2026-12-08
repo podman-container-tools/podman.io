@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkpodman||=[]).push([[51213],{80665(l){l.exports=JSON.parse('{"tag":{"label":"syscall","permalink":"/blogs/tags/syscall","allTagsPath":"/blogs/tags","count":1,"unlisted":false},"listMetadata":{"permalink":"/blogs/tags/syscall","page":1,"postsPerPage":10,"totalPages":1,"totalCount":1,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);

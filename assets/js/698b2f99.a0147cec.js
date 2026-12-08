@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkpodman||=[]).push([[57940],{44470(l){l.exports=JSON.parse('{"tag":{"label":"linux","permalink":"/blogs/tags/linux","allTagsPath":"/blogs/tags","count":4,"unlisted":false},"listMetadata":{"permalink":"/blogs/tags/linux","page":1,"postsPerPage":10,"totalPages":1,"totalCount":4,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);

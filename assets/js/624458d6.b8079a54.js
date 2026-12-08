@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkpodman||=[]).push([[71566],{40076(a){a.exports=JSON.parse('{"tag":{"label":"netavark","permalink":"/blogs/tags/netavark","allTagsPath":"/blogs/tags","count":2,"unlisted":false},"listMetadata":{"permalink":"/blogs/tags/netavark","page":1,"postsPerPage":10,"totalPages":1,"totalCount":2,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);

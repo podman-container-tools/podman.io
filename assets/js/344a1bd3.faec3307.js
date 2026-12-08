@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkpodman||=[]).push([[32549],{83106(l){l.exports=JSON.parse('{"tag":{"label":"restful","permalink":"/blogs/tags/restful","allTagsPath":"/blogs/tags","count":2,"unlisted":false},"listMetadata":{"permalink":"/blogs/tags/restful","page":1,"postsPerPage":10,"totalPages":1,"totalCount":2,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);

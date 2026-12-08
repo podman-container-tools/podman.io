@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkpodman||=[]).push([[44426],{78071(s){s.exports=JSON.parse('{"tag":{"label":"systemd","permalink":"/blogs/tags/systemd","allTagsPath":"/blogs/tags","count":7,"unlisted":false},"listMetadata":{"permalink":"/blogs/tags/systemd","page":1,"postsPerPage":10,"totalPages":1,"totalCount":7,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);

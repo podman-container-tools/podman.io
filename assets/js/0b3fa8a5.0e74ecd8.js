@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkpodman||=[]).push([[51847],{41310(a){a.exports=JSON.parse('{"tag":{"label":"varlink","permalink":"/blogs/tags/varlink","allTagsPath":"/blogs/tags","count":6,"unlisted":false},"listMetadata":{"permalink":"/blogs/tags/varlink","page":1,"postsPerPage":10,"totalPages":1,"totalCount":6,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);

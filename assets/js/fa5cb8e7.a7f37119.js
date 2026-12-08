@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkpodman||=[]).push([[26462],{83034(e){e.exports=JSON.parse('{"metadata":{"permalink":"/blogs/page/5","page":5,"postsPerPage":10,"totalPages":25,"totalCount":246,"previousPage":"/blogs/page/4","nextPage":"/blogs/page/6","blogDescription":"Blog","blogTitle":"Blog"}}')}}]);

@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkpodman||=[]).push([[58724],{33082(s){s.exports=JSON.parse('{"tag":{"label":"rootless","permalink":"/blogs/tags/rootless","allTagsPath":"/blogs/tags","count":10,"unlisted":false},"listMetadata":{"permalink":"/blogs/tags/rootless","page":1,"postsPerPage":10,"totalPages":1,"totalCount":10,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);

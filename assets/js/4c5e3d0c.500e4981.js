@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkpodman||=[]).push([[66408],{45583(t,e,s){s.r(e);s(96540);var a=s(5260),c=s(74848);const n=()=>(0,c.jsxs)(a.A,{children:[(0,c.jsx)("meta",{charSet:"utf-8"}),(0,c.jsx)("meta",{"http-equiv":"refresh",content:"0 url=/docs/installation"}),(0,c.jsx)("title",{children:"Redirect to Podman Docs"})]});s.d(e,["default",0,n])}}]);

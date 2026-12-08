@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkpodman||=[]).push([[23493],{51292(e){e.exports=JSON.parse('{"blogBasePath":"/release","blogTitle":"Blog","authorsListPath":"/release/authors"}')}}]);

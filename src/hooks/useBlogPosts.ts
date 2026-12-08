@@ -28,20 +28,34 @@ export const useBlogPosts = (limit = 4): UseBlogPostsReturn => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchData = async () => {
       try {
-        const rawData = await fetch(
+        const response = await fetch(
           `https://blog.podman.io/wp-json/wp/v2/posts?per_page=${limit}&_fields=id,author_info,title,wbDate,date,jetpack_featured_media_url,link,excerpt`,
+          { signal: controller.signal },
         );
-        const jsonData = await rawData.json();
+        if (!response.ok) {
+          throw new Error(`Failed to fetch blog posts: ${response.status}`);
+        }
+        const jsonData = await response.json();
+        if (!Array.isArray(jsonData)) {
+          throw new Error('Unexpected blog posts response');
+        }
         setData(jsonData);
       } catch (error) {
+        if (controller.signal.aborted) return;
         console.error(error);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
     fetchData();
+
+    return () => controller.abort();
   }, [limit]);
 
   return { data, loading };

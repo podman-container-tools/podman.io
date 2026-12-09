@@ -97,6 +97,10 @@ const config: Config = {
               docId: 'podman',
               label: 'Documentation',
             },
+            {
+              label: 'Security',
+              to: 'security',
+            },
           ],
         },
         {
@@ -141,6 +145,10 @@ const config: Config = {
             {
               label: 'Documentation',
               to: 'docs/',
+            },
+            {
+              label: 'Security',
+              to: 'security',
             },
           ],
         },

@@ -119,7 +119,7 @@ export const DISCLOSURE_SECTION = {
     subtitle: 'Prefer email, or awaiting a response past 3 days?',
     email: 'security@lists.podman.io',
     facts: [
-      { label: 'Response Target', value: 'Within 7 days' },
+      { label: 'Response Target', value: 'Within 3 days' },
       { label: 'Include', value: 'Reproducer, version & commit SHA' },
       { label: 'Severity Scoring', value: 'Assigned by maintainers (CVSS)' },
       {

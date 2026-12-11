@@ -1,3 +1,7 @@
+---
+recording: 'https://www.youtube.com/watch?v=CbBHL83QPlw'
+---
+
 # Podman Community Meeting
 ## June 3, 2025 11:00 a.m. Eastern (UTC-4)
 

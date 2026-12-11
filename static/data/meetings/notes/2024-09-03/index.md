@@ -1,3 +1,7 @@
+---
+recording: 'https://www.youtube.com/watch?v=v_QR2hbXHH4'
+---
+
 # Podman Community Cabal Agenda
 ## Sep 3, 2024 11:00 a.m. Eastern (UTC-4)
 

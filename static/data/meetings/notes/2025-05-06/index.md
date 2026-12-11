@@ -1,3 +1,7 @@
+---
+recording: 'https://www.youtube.com/watch?v=PbafpszDDsc'
+---
+
 # Podman Community Cabal Notes
 ## May 6, 2025 11:00 a.m. Eastern (UTC-4)
 

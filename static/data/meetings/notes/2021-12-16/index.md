@@ -1,3 +1,7 @@
+---
+recording: 'https://www.youtube.com/watch?v=f4dXfsFmDck'
+---
+
 # Podman Community Cabal Meeting Notes
 
 Attendees: Tom Sweeney, Aditya Rajan, Matt Heon, Brent Baude, Ashley Cui, Chris Evich, Preethi Thomas, Urvashi Mohnani, Eduardo Santiago, Giuseppe Scrivano, Nalin Dahyabhai, Paul Holzinger, Anders Björklund, Dan Walsh, Valentin Rothberg, Flavian Missi, Jhon Honce, Lorenzo M. Catucci, Miloslav Trmac, Scott McCarty

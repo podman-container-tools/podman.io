@@ -1,3 +1,7 @@
+---
+recording: 'https://www.youtube.com/watch?v=HP7-5kxZ6QQ&t=6s'
+---
+
 # Podman Community Meeting Notes
 ## December 2, 2025 11:00 a.m. Eastern (UTC-5)
 

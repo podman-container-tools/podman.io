@@ -1,3 +1,7 @@
+---
+recording: 'https://youtu.be/snmlDKDcMRg'
+---
+
 # Podman Community Cabal Meeting Notes
 
 ### December 12, 2023 Topics

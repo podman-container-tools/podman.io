@@ -1,3 +1,7 @@
+---
+recording: 'https://www.youtube.com/watch?v=0x6juTSRvo0'
+---
+
 # Podman Community Cabal Meeting Notes
 
 ## November 4, 2025 11:00 a.m. Eastern (UTC-5)

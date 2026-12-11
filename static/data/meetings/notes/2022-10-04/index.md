@@ -1,3 +1,7 @@
+---
+recording: 'https://www.youtube.com/watch?v=JNijOHL4_Ko'
+---
+
 # Podman Community Meeting Notes
 
 ## October 4, 2022, 11:00 a.m. Eastern (UTC-5)

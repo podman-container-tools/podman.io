@@ -1,3 +1,7 @@
+---
+recording: 'https://youtu.be/kjsQVJRQlJU'
+---
+
 # Podman Community Meeting Notes
 ## October 3, 2023, 11:00 a.m. Eastern (UTC-4)
 ### Attendees (28 total)

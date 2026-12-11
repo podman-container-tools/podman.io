@@ -1,3 +1,7 @@
+---
+recording: 'https://youtu.be/NeFsVLS-2lY'
+---
+
 # Podman Community Meeting
 ## Oct 1, 2024 11:00 a.m. Eastern (UTC-4)
 

@@ -1,3 +1,7 @@
+---
+recording: 'https://youtu.be/WUk_ZzVThd8'
+---
+
 # Podman Community Meeting Notes
 
 ## December 7, 2021 11:00 a.m. Eastern (UTC-5)

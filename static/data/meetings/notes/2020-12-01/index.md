@@ -1,3 +1,7 @@
+---
+recording: 'https://bluejeans.com/s/aOaqCoRSJB4/'
+---
+
 # Podman Community Meeting
 
 ## December 1, 2020 11:00 a.m. Eastern (UTC-5)

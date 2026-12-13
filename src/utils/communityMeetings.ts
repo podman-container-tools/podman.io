@@ -56,7 +56,6 @@ export const MEETING_VIDEO_OFFSETS: Record<string, number> = {
 
 /**
  * Frontmatter shape written at the top of each meeting .md file.
- * New meetings should declare these; old ones are handled by the MDX tree fallback.
  */
 type MeetingFrontMatter = {
   recording?: string;
@@ -76,10 +75,9 @@ type MdxModule = {
   frontMatter?: MeetingFrontMatter;
   /** Some Docusaurus MDX pipelines nest front matter here */
   metadata?: { frontMatter?: MeetingFrontMatter };
-  default?: (ref: unknown) => unknown;
+  default?: ComponentType<unknown>;
 };
 
-const RECORDING_HREF_RE = /(?:youtube\.com|youtu\.be|bluejeans\.com|drive\.google\.com)/i;
 const YOUTUBE_ID_RE = /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/;
 const TIME_STRING_RE = /\b(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\b/;
 const URL_TIMESTAMP_RE = /[?&](?:t|start)=([0-9hms:]+)/i;
@@ -103,66 +101,10 @@ const GENERIC_HEADING_PATTERNS = [
   /^video recording/i,
 ];
 
-/** Read recording info directly from frontmatter — fast and reliable. */
+/** Read recording info directly from frontmatter. */
 function extractRecordingFromFrontMatter(fm?: MeetingFrontMatter): RecordingInfo | undefined {
   if (!fm?.recording) return undefined;
   return { url: fm.recording, text: fm.recordingText || 'Watch Recording' };
-}
-
-/** Recursively collect all text from a React-like node tree. */
-function collectText(node: unknown): string {
-  if (node == null || typeof node === 'boolean') return '';
-  if (typeof node === 'string' || typeof node === 'number') return String(node);
-  if (Array.isArray(node)) return node.map(collectText).join('');
-  if (typeof node === 'object' && node !== null && 'props' in node) {
-    const props = (node as { props?: { children?: unknown } }).props;
-    return collectText(props?.children);
-  }
-  return '';
-}
-
-/**
- * Fallback for meetings without frontmatter: recursively walk the rendered MDX
- * tree and return the first <a href> pointing at a known recording host.
- * Unlike the old children[0]/children[1] walk, this is structure-agnostic and
- * will not break if someone formats the paragraph differently.
- */
-export function extractRecordingFromMdxTree(root: unknown): RecordingInfo | undefined {
-  const visit = (node: unknown): RecordingInfo | undefined => {
-    if (node == null) return undefined;
-    if (Array.isArray(node)) {
-      for (const child of node) {
-        const found = visit(child);
-        if (found) return found;
-      }
-      return undefined;
-    }
-    if (typeof node !== 'object' || !('props' in node)) return undefined;
-    const el = node as { props?: { href?: string; children?: unknown } };
-    const href = el.props?.href;
-    if (typeof href === 'string' && href) {
-      const label = collectText(el.props?.children).trim() || 'Watch Recording';
-      if (RECORDING_HREF_RE.test(href) || /recording|bluejeans|video/i.test(label)) {
-        return { url: href, text: label };
-      }
-    }
-    return visit(el.props?.children);
-  };
-  return visit(root);
-}
-
-/** Resolve recording info: frontmatter first, MDX tree walk as fallback. */
-function resolveRecording(file: MdxModule): RecordingInfo | undefined {
-  const fm = file.frontMatter ?? file.metadata?.frontMatter;
-  const fromFrontMatter = extractRecordingFromFrontMatter(fm);
-  if (fromFrontMatter) return fromFrontMatter;
-
-  if (typeof file.default !== 'function') return undefined;
-  try {
-    return extractRecordingFromMdxTree(file.default({ current: null }));
-  } catch {
-    return undefined;
-  }
 }
 
 /**
@@ -247,8 +189,7 @@ export function getAllMeetings(): MeetingItem[] {
       // fallback
     }
 
-    // Prefer frontmatter; fall back to a structure-agnostic MDX link walk.
-    const recording = resolveRecording(file);
+    const recording = extractRecordingFromFrontMatter(frontMatter);
     const recordingUrl = recording?.url;
     const recordingText = recording?.text || 'Watch Recording';
 
@@ -270,7 +211,7 @@ export function getAllMeetings(): MeetingItem[] {
       recordingUrl,
       recordingText,
       searchIndex,
-      Component: file.default as ComponentType<unknown> | undefined,
+      Component: file.default,
       topics,
       hasTranscript,
       videoOffset: MEETING_VIDEO_OFFSETS[id] ?? 0,

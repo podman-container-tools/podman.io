@@ -1,3 +1,7 @@
+---
+recording: 'https://youtu.be/_NnWUqyaBmw'
+---
+
 # Podman Community Cabal Meeting Notes
 
 Attendees: Matt Heon, Paul Holzinger, Lokesh Mandvekar, Valentin Rothberg, Eduardo Santiago, Giuseppe Scrivano, Preethi Thomas, Ashley Cui, Brent Baude, Chris Evich, Urvashi Mohnani, Martin Jackson, Mohan Boddu, Dan Walsh, Anders Bjorklund, Shion Tanaka, Stevan Le Meur,

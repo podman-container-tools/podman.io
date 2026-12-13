@@ -1,3 +1,7 @@
+---
+recording: 'https://www.youtube.com/watch?v=9oIpmjQy7AM'
+---
+
 # Podman Community Cabal Meeting Notes 
 ## November 5, 2024 11:00 a.m. Eastern (UTC-5)
 

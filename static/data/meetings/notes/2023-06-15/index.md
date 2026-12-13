@@ -1,3 +1,7 @@
+---
+recording: 'https://youtu.be/GYrFHoYtXDA'
+---
+
 # Podman Community Cabal Meeting Notes
 
 ## June 15, 2023 11:00 a.m. Eastern (UTC-5)

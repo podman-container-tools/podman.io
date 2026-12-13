@@ -1,3 +1,7 @@
+---
+recording: 'https://www.youtube.com/watch?v=q_OTd4zyN40'
+---
+
 # Podman Community Meeting Notes
 ## Aug 6, 2024 11:00 a.m. Eastern (UTC-4)
 ### Attendees (20 total)

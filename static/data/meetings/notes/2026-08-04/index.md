@@ -1,3 +1,7 @@
+---
+recording: 'https://youtu.be/W3cWHSrQnEQ'
+---
+
 # Podman Community Meeting Notes
 ## Aug 4, 2026 11:00 a.m. Eastern (UTC-4)
 

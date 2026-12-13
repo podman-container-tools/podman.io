@@ -1,3 +1,7 @@
+---
+recording: 'https://www.youtube.com/watch?v=drwPTQj-dy0'
+---
+
 # Podman Community Cabal Meeting Notes
 
 ## May 5, 2026 11:00 a.m. Eastern (UTC-5)

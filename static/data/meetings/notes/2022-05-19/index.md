@@ -1,3 +1,7 @@
+---
+recording: 'https://youtu.be/G4pad4k2Az4'
+---
+
 # Podman Community Cabal Meeting Notes
 
 Attendees: Tom Sweeney, Matt Heon, Brent Baude, Nalin Dahyabhai, Paul Holzinger, Karthik Elango, Charlie Doern, Lokesh Mandvekar, Urvashi Mohnani, Niall Crowe, Lance Lovette, Zachariah Cavazos, Reinhard Tartler, Leon N, Dan Walsh, Valentin Rothberg, Miloslav Trmac, Mohan Bodu

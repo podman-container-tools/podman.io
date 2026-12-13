@@ -1,3 +1,7 @@
+---
+recording: 'https://bluejeans.com/s/bhRBWYOh02V'
+---
+
 # Podman Community Meeting
 
 ## November 2, 2021 11:00 a.m. Eastern (UTC-4)

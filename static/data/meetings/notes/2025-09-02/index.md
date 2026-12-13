@@ -1,3 +1,7 @@
+---
+recording: 'https://www.youtube.com/watch?v=Gzm6Rq7dOw4'
+---
+
 # Podman Community Cabal Agenda
  ## September 2, 2025 11:00 a.m. Eastern (UTC-4)
 

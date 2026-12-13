@@ -1,3 +1,7 @@
+---
+recording: 'https://youtu.be/By7wb1tOvLc'
+---
+
 # Podman Community Cabal Meeting Notes
 
 ## September 21, 2023 11:00 a.m. Eastern (UTC-5)

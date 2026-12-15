@@ -7,6 +7,7 @@ import CommunityMeetingsCardGrid from '@site/src/components/layout/CommunityMeet
 import { communityChat, communityMeetings, mailingList, submittingIssues } from '@site/static/data/community';
 import sponsorData from '@site/src/components/content/ThankYouSection/data';
 import DateTimeBox from '@site/src/components/content/DateTimeBox';
+import Markdown from '@site/src/components/utilities/Markdown';
 
 /* -------------------------------------------------------------------------- */
 /* Action Dropdown for Repo Issues                                             */
@@ -338,9 +339,12 @@ export default function Community(): JSX.Element {
             <h2 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
               {communityMeetings.title}
             </h2>
-            <p className="text-gray-600 mx-auto mt-2 max-w-xl text-center !text-base font-medium leading-relaxed dark:text-gray-300">
-              {communityMeetings.subtitle}
-            </p>
+            <div className="text-gray-600 mx-auto mt-2 max-w-xl text-center !text-base font-medium leading-relaxed dark:text-gray-300">
+              <Markdown
+                text={communityMeetings.subtitle}
+                styles="[&_p]:!text-base [&_p]:!leading-6 dark:[&_p]:!text-gray-300"
+              />
+            </div>
           </div>
 
           {/* Preserved CommunityMeetingsCardGrid intact as requested */}
